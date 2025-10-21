@@ -1,0 +1,14 @@
+# Environment files
+.env
+
+# SSH Keys
+*.pem
+
+# AWS Credentials
+.aws/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
