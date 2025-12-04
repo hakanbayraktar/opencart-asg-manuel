@@ -21,7 +21,7 @@ echo "Değişkenler OK"
 
 # Paketler (UPDATE YOK!)
 echo "Paketler kuruluyor..."
-dnf install -y nfs-utils httpd php php-fpm php-mysqlnd php-gd php-xml php-mbstring php-zip php-cli unzip wget mariadb105
+dnf install -y nfs-utils httpd php php-fpm php-mysqlnd php-gd php-xml php-mbstring php-zip php-cli php-curl php-intl unzip wget mariadb105
 
 # NFS client
 echo "NFS client başlatılıyor..."
@@ -41,6 +41,12 @@ else
   exit 1
 fi
 
+# SELinux: allow httpd to read content over NFS
+if command -v setsebool >/dev/null 2>&1; then
+  echo "SELinux ayarlanıyor (httpd_use_nfs)..."
+  setsebool -P httpd_use_nfs 1
+fi
+
 # OpenCart indir (yoksa)
 if [[ ! -f /mnt/nfs/opencart/config.php ]]; then
   echo "OpenCart indiriliyor..."
@@ -56,8 +62,10 @@ if [[ ! -f /mnt/nfs/opencart/config.php ]]; then
 <?php
 define('HTTP_SERVER', 'http://${ALB_DNS}/');
 define('HTTPS_SERVER', 'http://${ALB_DNS}/');
+define('APPLICATION', 'Catalog');
 define('DIR_APPLICATION', '/mnt/nfs/opencart/catalog/');
 define('DIR_SYSTEM', '/mnt/nfs/opencart/system/');
+define('DIR_EXTENSION', '/mnt/nfs/opencart/extension/');
 define('DIR_IMAGE', '/mnt/nfs/opencart/image/');
 define('DIR_STORAGE', '/mnt/nfs/opencart/system/storage/');
 define('DIR_LANGUAGE', DIR_APPLICATION . 'language/');
@@ -84,8 +92,10 @@ define('HTTP_SERVER', 'http://${ALB_DNS}/admin/');
 define('HTTP_CATALOG', 'http://${ALB_DNS}/');
 define('HTTPS_SERVER', 'http://${ALB_DNS}/admin/');
 define('HTTPS_CATALOG', 'http://${ALB_DNS}/');
+define('APPLICATION', 'Admin');
 define('DIR_APPLICATION', '/mnt/nfs/opencart/admin/');
 define('DIR_SYSTEM', '/mnt/nfs/opencart/system/');
+define('DIR_EXTENSION', '/mnt/nfs/opencart/extension/');
 define('DIR_IMAGE', '/mnt/nfs/opencart/image/');
 define('DIR_STORAGE', '/mnt/nfs/opencart/system/storage/');
 define('DIR_CATALOG', '/mnt/nfs/opencart/catalog/');
